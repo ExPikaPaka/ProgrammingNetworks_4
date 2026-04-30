@@ -1,0 +1,19 @@
+// products.idl - Interface definition for the Product Accounting System
+// MS RPC - Option 10
+
+[
+    uuid(A7E4C2F1-8B3D-4A96-BC52-D1E3F7A80B29),
+    version(1.0),
+    implicit_handle(handle_t hProductBinding)
+]
+interface ProductSystem
+{
+    // Add or update a product with given price and quantity
+    void  AddProduct([in, string] char* name, [in] float price, [in] int count);
+
+    // Returns the price of a product, or -1.0 if not found
+    float GetPrice  ([in, string] char* name);
+
+    // Returns the quantity of a product, or -1 if not found
+    int   GetCount  ([in, string] char* name);
+}

@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="PGLab4/PGLab4.vcxproj" />
+  <Project Path="PGLab4Client/PGLab4Client.vcxproj" />
+</Solution>
