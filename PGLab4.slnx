@@ -3,6 +3,6 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="PGLab4/PGLab4.vcxproj" />
-  <Project Path="PGLab4Client/PGLab4Client.vcxproj" />
+  <Project Path="PGLab4/PGLab4.vcxproj" Id="1c7a4bbf-127d-4b83-b913-5fe10e72980d" />
+  <Project Path="PGLab4Client/PGLab4Client.vcxproj" Id="2d4f8bae-c930-4e7b-a821-5fd3e9c10b7e" />
 </Solution>

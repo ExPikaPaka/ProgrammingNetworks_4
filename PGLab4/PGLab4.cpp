@@ -3,7 +3,16 @@
 // Run server first, then run PGLab4Client.exe [host]
 
 #define WIN32_LEAN_AND_MEAN
+#define _WIN32_WINNT 0x0600
 #include <windows.h>
+
+// Defined in newer SDKs; provide fallback for older toolchains
+#ifndef RPC_IF_ALLOW_UNSECURE_CALLID
+#define RPC_IF_ALLOW_UNSECURE_CALLID 0x00000008
+#endif
+#ifndef RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH
+#define RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH 0x00000010
+#endif
 #include <rpc.h>
 #include <stdio.h>
 #include <map>
@@ -24,6 +33,14 @@
 static void SetColor(WORD color)
 {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+// ---------------------------------------------------------------------------
+// RPC security callback — approves every caller (lab/demo use only)
+// ---------------------------------------------------------------------------
+static RPC_STATUS RPC_ENTRY AllowAllCallback(RPC_IF_HANDLE /*ifSpec*/, void* /*Context*/)
+{
+    return RPC_S_OK;
 }
 
 // ---------------------------------------------------------------------------
@@ -125,15 +142,21 @@ int main()
         return 1;
     }
 
-    // 2. Register interface
-    status = RpcServerRegisterIf(
+    // 2. Register interface — allow unauthenticated callers (demo/lab use)
+    // RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH makes the runtime invoke our callback
+    // even for unauthenticated clients; the callback then approves them all.
+    status = RpcServerRegisterIf2(
         ProductSystem_v1_0_s_ifspec,
         NULL,
-        NULL);
+        NULL,
+        RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH,
+        RPC_C_LISTEN_MAX_CALLS_DEFAULT,
+        (unsigned int)-1,
+        AllowAllCallback);
 
     if (status != RPC_S_OK) {
         SetColor(COLOR_RED);
-        printf("[ERROR] RpcServerRegisterIf failed: %ld\n", status);
+        printf("[ERROR] RpcServerRegisterIf2 failed: %ld\n", status);
         SetColor(COLOR_DEFAULT);
         DeleteCriticalSection(&g_cs);
         return 1;
@@ -165,7 +188,7 @@ int main()
     SetColor(COLOR_DEFAULT);
 
     RpcMgmtStopServerListening(NULL);
-    RpcServerUnregisterIf(NULL, NULL, FALSE);
+    RpcServerUnregisterIf(ProductSystem_v1_0_s_ifspec, NULL, FALSE);
     DeleteCriticalSection(&g_cs);
     return 0;
 }

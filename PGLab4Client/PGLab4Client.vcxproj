@@ -63,6 +63,8 @@
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
       <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+      <!-- /app_config allows ACF attributes (e.g. implicit_handle) inside the IDL file -->
+      <AdditionalOptions>/app_config %(AdditionalOptions)</AdditionalOptions>
     </Midl>
   </ItemDefinitionGroup>
   <ImportGroup Label="Shared">
